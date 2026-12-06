@@ -1,0 +1,492 @@
+:root {
+    --pos-bg: #fafafa;
+    --pos-surface: #ffffff;
+    --pos-raised: #f4f4f5;
+    --pos-border: rgba(23, 23, 23, 0.08);
+    --pos-border-strong: rgba(23, 23, 23, 0.16);
+    --pos-text: #171717;
+    --pos-text-secondary: #525252;
+    --pos-text-muted: #737373;
+    --pos-accent: #166534;
+    --pos-accent-hover: #14532d;
+    --pos-accent-soft: #f0fdf4;
+    --pos-positive: #16a34a;
+    --pos-warning: #ca8a04;
+    --pos-negative: #dc2626;
+    --pos-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --bs-body-font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --bs-body-bg: var(--pos-bg);
+    --bs-body-color: var(--pos-text);
+    --bs-border-color: var(--pos-border);
+    --bs-primary: var(--pos-accent);
+    --bs-primary-rgb: 22, 101, 52;
+}
+
+body {
+    background-color: var(--pos-bg);
+    color: var(--pos-text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.font-mono,
+.num {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.num-sans {
+    font-variant-numeric: tabular-nums;
+}
+
+/* App Shell */
+.pos-shell {
+    min-height: 100vh;
+    display: flex;
+}
+
+.pos-sidebar {
+    width: 256px;
+    flex-shrink: 0;
+    background-color: var(--pos-surface);
+    border-right: 1px solid var(--pos-border);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.pos-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px;
+    margin-bottom: 24px;
+    text-decoration: none;
+    color: var(--pos-text);
+}
+
+.pos-brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background-color: var(--pos-text);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pos-brand-name {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+}
+
+.pos-nav-label {
+    font-size: 12px;
+    color: var(--pos-text-muted);
+    padding: 0 8px;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.pos-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pos-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    color: var(--pos-text-secondary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    transition: background-color 150ms var(--pos-ease), color 150ms var(--pos-ease);
+}
+
+.pos-nav-link svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--pos-text-muted);
+    transition: color 150ms var(--pos-ease);
+}
+
+.pos-nav-link:hover {
+    background-color: var(--pos-raised);
+    color: var(--pos-text);
+}
+
+.pos-nav-link.active {
+    background-color: var(--pos-raised);
+    color: var(--pos-text);
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px var(--pos-border);
+}
+
+.pos-nav-link.active svg {
+    color: var(--pos-accent);
+}
+
+.pos-sidebar-footer {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--pos-border);
+}
+
+.pos-user-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--pos-text);
+    line-height: 1.3;
+}
+
+.pos-user-role {
+    font-size: 12px;
+    color: var(--pos-text-muted);
+}
+
+/* Main Content */
+.pos-main {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 32px;
+}
+
+.pos-container {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+.pos-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.pos-page-title {
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--pos-text);
+    margin: 0;
+}
+
+.pos-page-subtitle {
+    font-size: 14px;
+    color: var(--pos-text-secondary);
+    margin: 4px 0 0;
+}
+
+/* Cards & Surfaces */
+.pos-card {
+    background-color: var(--pos-surface);
+    border: 1px solid var(--pos-border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.pos-stat-card {
+    background-color: var(--pos-surface);
+    border: 1px solid var(--pos-border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    height: 100%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.pos-stat-label {
+    font-size: 13px;
+    color: var(--pos-text-muted);
+    margin-bottom: 8px;
+}
+
+.pos-stat-value {
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--pos-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.pos-stat-meta {
+    font-size: 12px;
+    color: var(--pos-text-muted);
+    margin-top: 8px;
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background-color 150ms var(--pos-ease), border-color 150ms var(--pos-ease), color 150ms var(--pos-ease), transform 120ms var(--pos-ease);
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-sm {
+    padding: 4px 12px;
+    font-size: 13px;
+    border-radius: 6px;
+}
+
+.btn-pos-primary {
+    background-color: var(--pos-accent);
+    border: 1px solid var(--pos-accent);
+    color: #ffffff;
+}
+
+.btn-pos-primary:hover,
+.btn-pos-primary:focus-visible {
+    background-color: var(--pos-accent-hover);
+    border-color: var(--pos-accent-hover);
+    color: #ffffff;
+}
+
+.btn-pos-secondary {
+    background-color: var(--pos-surface);
+    border: 1px solid var(--pos-border-strong);
+    color: var(--pos-text);
+}
+
+.btn-pos-secondary:hover,
+.btn-pos-secondary:focus-visible {
+    background-color: var(--pos-raised);
+    border-color: var(--pos-border-strong);
+    color: var(--pos-text);
+}
+
+.btn-pos-danger {
+    background-color: transparent;
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    color: var(--pos-negative);
+}
+
+.btn-pos-danger:hover,
+.btn-pos-danger:focus-visible {
+    background-color: #fef2f2;
+    border-color: rgba(220, 38, 38, 0.45);
+    color: var(--pos-negative);
+}
+
+/* Form Controls */
+.form-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--pos-text-secondary);
+    margin-bottom: 6px;
+}
+
+.form-control,
+.form-select {
+    border-radius: 8px;
+    border: 1px solid var(--pos-border-strong);
+    background-color: var(--pos-surface);
+    color: var(--pos-text);
+    font-size: 14px;
+    padding: 8px 12px;
+    min-height: 40px;
+    transition: border-color 150ms var(--pos-ease), box-shadow 150ms var(--pos-ease);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--pos-accent);
+    box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14);
+}
+
+.form-check-input:checked {
+    background-color: var(--pos-accent);
+    border-color: var(--pos-accent);
+}
+
+/* Tables */
+.pos-table {
+    margin-bottom: 0;
+}
+
+.pos-table thead th {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--pos-text-muted);
+    background-color: var(--pos-bg);
+    border-bottom: 1px solid var(--pos-border);
+    padding: 10px 16px;
+    white-space: nowrap;
+}
+
+.pos-table tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--pos-border);
+    vertical-align: middle;
+    color: var(--pos-text);
+}
+
+.pos-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.pos-table tbody tr {
+    transition: background-color 140ms var(--pos-ease);
+}
+
+.pos-table tbody tr:hover {
+    background-color: #f9f9fa;
+}
+
+.pos-table tbody tr.is-highlighted {
+    background-color: var(--pos-accent-soft);
+}
+
+/* Status Dots */
+.status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+.status-dot-ok {
+    background-color: var(--pos-positive);
+}
+
+.status-dot-low {
+    background-color: var(--pos-warning);
+}
+
+.status-dot-out {
+    background-color: var(--pos-negative);
+}
+
+/* Receipt Paper Moment */
+.receipt-card {
+    background-color: #fdfcf9;
+    border: 1px solid var(--pos-border-strong);
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.receipt-divider {
+    border: 0;
+    border-top: 1px dashed rgba(23, 23, 23, 0.2);
+    margin: 14px 0;
+}
+
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: var(--pos-text-secondary);
+}
+
+.receipt-row-total {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--pos-text);
+    margin-bottom: 0;
+}
+
+/* Alerts */
+.pos-alert {
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    border: 1px solid var(--pos-border);
+    margin-bottom: 20px;
+}
+
+.pos-alert-success {
+    background-color: var(--pos-accent-soft);
+    border-color: rgba(22, 101, 52, 0.22);
+    color: #14532d;
+}
+
+.pos-alert-danger {
+    background-color: #fef2f2;
+    border-color: rgba(220, 38, 38, 0.25);
+    color: #991b1b;
+}
+
+/* Login Screen */
+.pos-auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: var(--pos-bg);
+}
+
+.pos-auth-card {
+    width: 100%;
+    max-width: 400px;
+    background-color: var(--pos-surface);
+    border: 1px solid var(--pos-border);
+    border-radius: 14px;
+    padding: 28px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+/* Responsive */
+.pos-mobile-bar {
+    display: none;
+}
+
+@media (max-width: 991.98px) {
+    .pos-shell {
+        flex-direction: column;
+    }
+
+    .pos-sidebar {
+        display: none;
+    }
+
+    .pos-mobile-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 56px;
+        padding: 0 16px;
+        background-color: var(--pos-surface);
+        border-bottom: 1px solid var(--pos-border);
+    }
+
+    .pos-main {
+        padding: 20px 16px;
+    }
+
+    .pos-page-title {
+        font-size: 24px;
+    }
+}
