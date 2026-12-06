@@ -119,4 +119,27 @@ class ProfileAndAutoCodeTest extends TestCase
         $deleteRes->assertRedirect(route('profile.edit'));
         $this->assertDatabaseMissing('users', ['id' => $created->id]);
     }
+
+    public function test_login_mengarahkan_ke_dashboard_dan_grafik_tampil(): void
+    {
+        // Arrange
+        $admin = User::factory()->admin()->create([
+            'email' => 'dash.admin@pos.local',
+            'password' => 'password',
+        ]);
+
+        // Act
+        $loginRes = $this->post(route('login.attempt'), [
+            'email' => 'dash.admin@pos.local',
+            'password' => 'password',
+        ]);
+
+        // Assert
+        $loginRes->assertRedirect(route('dashboard'));
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Tren penjualan 7 hari terakhir')
+            ->assertSee('salesChart');
+    }
 }

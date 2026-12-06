@@ -29,10 +29,7 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        $user = $request->user();
-        $target = $user->isAdmin() ? route('products.index') : route('transactions.index');
-
-        return redirect()->intended($target);
+        return redirect()->intended(route('dashboard'));
     }
 
     public function logout(Request $request): RedirectResponse

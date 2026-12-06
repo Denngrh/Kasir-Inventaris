@@ -39,6 +39,12 @@
         <div class="pos-nav-label">Operasional</div>
         <ul class="pos-nav-list">
             <li>
+                <a href="{{ route('dashboard') }}" class="pos-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
                 <a href="{{ route('transactions.index') }}" class="pos-nav-link {{ request()->routeIs('transactions.*') ? 'active' : '' }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
                     <span>Kasir &amp; transaksi</span>
@@ -88,6 +94,12 @@
         <div class="offcanvas-body d-flex flex-column">
             <div class="pos-nav-label mt-0">Operasional</div>
             <ul class="pos-nav-list">
+                <li>
+                    <a href="{{ route('dashboard') }}" class="pos-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
                 <li>
                     <a href="{{ route('transactions.index') }}" class="pos-nav-link {{ request()->routeIs('transactions.*') ? 'active' : '' }}">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>

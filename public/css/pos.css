@@ -596,6 +596,21 @@ table.dataTable > tbody > tr.is-highlighted > * {
     background-color: var(--pos-negative);
 }
 
+/* Ranked List Bars */
+.pos-rank-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--pos-raised);
+    overflow: hidden;
+}
+
+.pos-rank-fill {
+    height: 100%;
+    border-radius: 999px;
+    background-color: var(--pos-accent);
+}
+
 /* Receipt Paper Moment */
 .receipt-card {
     background-color: #fdfcf9;
