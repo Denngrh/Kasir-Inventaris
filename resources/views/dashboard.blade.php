@@ -25,14 +25,14 @@
         <div class="pos-stat-card">
             <div class="pos-stat-label">Total omzet</div>
             <div class="pos-stat-value">Rp {{ number_format($stats['total_omzet'], 0, ',', '.') }}</div>
-            <div class="pos-stat-meta">7 hari: Rp {{ number_format($stats['omzet_7_hari'], 0, ',', '.') }}</div>
+            <div class="pos-stat-meta">Subtotal Rp {{ number_format($stats['total_subtotal'], 0, ',', '.') }} · PPN Rp {{ number_format($stats['total_pajak'], 0, ',', '.') }}</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="pos-stat-card">
             <div class="pos-stat-label">Total transaksi</div>
             <div class="pos-stat-value">{{ number_format($stats['total_transaksi'], 0, ',', '.') }}</div>
-            <div class="pos-stat-meta">7 hari: {{ number_format($stats['transaksi_7_hari'], 0, ',', '.') }} · Diskon Rp {{ number_format($stats['total_diskon'], 0, ',', '.') }}</div>
+            <div class="pos-stat-meta">{{ number_format($stats['total_qty_terjual'], 0, ',', '.') }} unit terjual · Diskon Rp {{ number_format($stats['total_diskon'], 0, ',', '.') }}</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
@@ -123,10 +123,13 @@
                 <table class="table pos-table">
                     <thead>
                         <tr>
-                            <th>Kode</th>
+                            <th>Kode transaksi</th>
                             <th>Barang</th>
                             <th>Kasir</th>
                             <th class="text-end">Qty</th>
+                            <th class="text-end">Subtotal</th>
+                            <th class="text-end">Diskon</th>
+                            <th class="text-end">PPN 11%</th>
                             <th class="text-end">Total bayar</th>
                         </tr>
                     </thead>
@@ -134,14 +137,20 @@
                         @forelse ($recentTransactions as $trx)
                             <tr>
                                 <td class="font-mono small text-secondary">{{ $trx->kode_transaksi }}</td>
-                                <td class="fw-medium">{{ $trx->product->nama_barang }}</td>
+                                <td>
+                                    <div class="fw-medium">{{ $trx->product->nama_barang }}</div>
+                                    <div class="font-mono small text-secondary">{{ $trx->product->kode_barang }}</div>
+                                </td>
                                 <td class="text-secondary">{{ $trx->user->name }}</td>
                                 <td class="text-end num">{{ $trx->qty }}</td>
+                                <td class="text-end num">Rp {{ number_format($trx->subtotal, 0, ',', '.') }}</td>
+                                <td class="text-end num text-secondary">Rp {{ number_format($trx->diskon, 0, ',', '.') }}</td>
+                                <td class="text-end num text-secondary">Rp {{ number_format($trx->pajak, 0, ',', '.') }}</td>
                                 <td class="text-end num fw-medium">Rp {{ number_format($trx->total_bayar, 0, ',', '.') }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-secondary">Belum ada transaksi tercatat.</td>
+                                <td colspan="8" class="text-center py-4 text-secondary">Belum ada transaksi tercatat.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -191,103 +200,102 @@
     const countData = @json($chartCount);
     const fmtRupiah = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
     let currentMetric = 'revenue';
+    let chart = null;
 
-    const chart = new Chart(canvas, {
-        type: 'line',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Omzet (Rp)',
-                data: revenueData,
-                borderColor: '#166534',
-                backgroundColor: 'rgba(22, 101, 52, 0.08)',
-                borderWidth: 2,
-                pointRadius: 3,
-                pointHoverRadius: 5,
-                pointBackgroundColor: '#166534',
-                pointBorderColor: '#ffffff',
-                pointBorderWidth: 1.5,
-                fill: true,
-                tension: 0.25
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: {
-                mode: 'index',
-                intersect: false
+    function buildChart(mode) {
+        currentMetric = mode;
+        if (chart) {
+            chart.destroy();
+        }
+
+        const isRevenue = mode === 'revenue';
+
+        chart = new Chart(canvas, {
+            type: isRevenue ? 'line' : 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: isRevenue ? 'Omzet (Rp)' : 'Transaksi',
+                    data: isRevenue ? revenueData : countData,
+                    borderColor: '#166534',
+                    backgroundColor: isRevenue ? 'rgba(22, 101, 52, 0.08)' : 'rgba(22, 101, 52, 0.85)',
+                    borderWidth: isRevenue ? 2 : 0,
+                    borderRadius: isRevenue ? 0 : 6,
+                    pointRadius: 3,
+                    pointHoverRadius: 5,
+                    pointBackgroundColor: '#166534',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 1.5,
+                    fill: isRevenue,
+                    tension: 0.25
+                }]
             },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    backgroundColor: '#171717',
-                    titleFont: { family: 'IBM Plex Sans', size: 12, weight: '500' },
-                    bodyFont: { family: 'IBM Plex Mono', size: 12 },
-                    padding: 10,
-                    cornerRadius: 8,
-                    callbacks: {
-                        label: function (ctx) {
-                            const val = ctx.parsed.y || 0;
-                            return currentMetric === 'revenue'
-                                ? 'Rp ' + fmtRupiah.format(Math.round(val))
-                                : val + ' transaksi';
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#171717',
+                        titleFont: { family: 'IBM Plex Sans', size: 12, weight: '500' },
+                        bodyFont: { family: 'IBM Plex Mono', size: 12 },
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: function (ctx) {
+                                const val = ctx.parsed.y || 0;
+                                return isRevenue
+                                    ? 'Total bayar: Rp ' + fmtRupiah.format(Math.round(val))
+                                    : val + ' transaksi';
+                            }
                         }
                     }
-                }
-            },
-            scales: {
-                x: {
-                    grid: { display: false },
-                    border: { color: 'rgba(23, 23, 23, 0.08)' },
-                    ticks: {
-                        color: '#737373',
-                        font: { family: 'IBM Plex Mono', size: 11 }
-                    }
                 },
-                y: {
-                    beginAtZero: true,
-                    border: { display: false },
-                    grid: { color: 'rgba(23, 23, 23, 0.06)' },
-                    ticks: {
-                        color: '#737373',
-                        font: { family: 'IBM Plex Mono', size: 11 },
-                        callback: function (value) {
-                            if (currentMetric === 'revenue') {
-                                return 'Rp ' + fmtRupiah.format(value);
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { color: 'rgba(23, 23, 23, 0.08)' },
+                        ticks: {
+                            color: '#737373',
+                            font: { family: 'IBM Plex Mono', size: 11 }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: 'rgba(23, 23, 23, 0.06)' },
+                        ticks: {
+                            color: '#737373',
+                            font: { family: 'IBM Plex Mono', size: 11 },
+                            callback: function (value) {
+                                if (isRevenue) {
+                                    return 'Rp ' + fmtRupiah.format(value);
+                                }
+                                return Number.isInteger(value) ? value : '';
                             }
-                            return Number.isInteger(value) ? value : '';
                         }
                     }
                 }
             }
-        }
-    });
+        });
+    }
 
     const btnRev = document.getElementById('btnMetricRevenue');
     const btnCnt = document.getElementById('btnMetricCount');
 
     function setMetric(mode) {
-        currentMetric = mode;
-        if (mode === 'revenue') {
-            chart.config.type = 'line';
-            chart.data.datasets[0].label = 'Omzet (Rp)';
-            chart.data.datasets[0].data = revenueData;
-            chart.data.datasets[0].backgroundColor = 'rgba(22, 101, 52, 0.08)';
-            chart.data.datasets[0].fill = true;
-            btnRev.className = 'btn btn-pos-primary';
-            btnCnt.className = 'btn btn-pos-secondary';
-        } else {
-            chart.config.type = 'bar';
-            chart.data.datasets[0].label = 'Transaksi';
-            chart.data.datasets[0].data = countData;
-            chart.data.datasets[0].backgroundColor = 'rgba(22, 101, 52, 0.85)';
-            chart.data.datasets[0].borderRadius = 6;
-            btnRev.className = 'btn btn-pos-secondary';
-            btnCnt.className = 'btn btn-pos-primary';
-        }
-        chart.update();
+        btnRev.className = mode === 'revenue' ? 'btn btn-pos-primary' : 'btn btn-pos-secondary';
+        btnCnt.className = mode === 'count' ? 'btn btn-pos-primary' : 'btn btn-pos-secondary';
+        buildChart(mode);
     }
+
+    btnRev.addEventListener('click', function () { setMetric('revenue'); });
+    btnCnt.addEventListener('click', function () { setMetric('count'); });
+    buildChart('revenue');
 
     btnRev.addEventListener('click', function () { setMetric('revenue'); });
     btnCnt.addEventListener('click', function () { setMetric('count'); });

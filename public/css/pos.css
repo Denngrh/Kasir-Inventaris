@@ -332,43 +332,81 @@ body {
 }
 
 /* Tom Select (Searchable Select) */
-.ts-wrapper.form-select {
+.ts-wrapper.pos-tomselect {
+    width: 100%;
     padding: 0;
     border: none;
     background: transparent;
 }
 
-.ts-control {
-    border-radius: 8px !important;
-    border: 1px solid var(--pos-border-strong) !important;
-    background-color: var(--pos-surface) !important;
-    min-height: 40px !important;
-    padding: 8px 12px !important;
-    font-size: 14px !important;
-    color: var(--pos-text) !important;
-    box-shadow: none !important;
+.ts-wrapper.pos-tomselect .ts-control {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 36px 8px 12px;
+    border: 1px solid var(--pos-border-strong);
+    border-radius: 8px;
+    background-color: var(--pos-surface);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23525252' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px 10px;
+    font-size: 14px;
+    color: var(--pos-text);
+    box-shadow: none;
+    cursor: text;
+    transition: border-color 150ms var(--pos-ease), box-shadow 150ms var(--pos-ease);
 }
 
-.ts-wrapper.focus .ts-control {
-    border-color: var(--pos-accent) !important;
-    box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14) !important;
+.ts-wrapper.pos-tomselect .ts-control > input {
+    font-size: 14px;
+    color: var(--pos-text);
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
-.ts-dropdown {
-    border-radius: 8px !important;
-    border: 1px solid var(--pos-border-strong) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
-    font-size: 14px !important;
+.ts-wrapper.pos-tomselect .ts-control > .item {
+    color: var(--pos-text);
     overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.ts-dropdown .option {
-    padding: 8px 12px !important;
+.ts-wrapper.pos-tomselect.focus .ts-control {
+    border-color: var(--pos-accent);
+    box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14);
 }
 
-.ts-dropdown .option.active {
-    background-color: var(--pos-accent-soft) !important;
-    color: var(--pos-text) !important;
+.ts-wrapper.pos-tomselect.is-invalid .ts-control {
+    border-color: var(--pos-negative);
+}
+
+.ts-wrapper.pos-tomselect .ts-dropdown {
+    margin-top: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--pos-border-strong);
+    background-color: var(--pos-surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    font-size: 14px;
+    overflow: hidden;
+    z-index: 20;
+}
+
+.ts-wrapper.pos-tomselect .ts-dropdown .option {
+    padding: 8px 12px;
+    color: var(--pos-text);
+}
+
+.ts-wrapper.pos-tomselect .ts-dropdown .option.active {
+    background-color: var(--pos-accent-soft);
+    color: var(--pos-text);
+}
+
+.ts-wrapper.pos-tomselect .ts-dropdown .option[data-disabled] {
+    color: var(--pos-text-muted);
+    opacity: 0.6;
 }
 
 /* DataTables 2 Bootstrap 5 Refinement */

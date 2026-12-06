@@ -45,8 +45,8 @@
 
                 <div class="mb-3">
                     <label for="product_id" class="form-label">Pilih barang</label>
-                    <select id="product_id" name="product_id" class="form-select @error('product_id') is-invalid @enderror" placeholder="Ketik kode atau nama barang..." required>
-                        <option value="">Ketik kode atau nama barang...</option>
+                    <select id="product_id" name="product_id" class="pos-tomselect @error('product_id') is-invalid @enderror" required>
+                        <option value=""></option>
                         @foreach ($products as $product)
                             <option
                                 value="{{ $product->id }}"
@@ -221,7 +221,6 @@
     if (typeof TomSelect !== 'undefined') {
         new TomSelect(productSelect, {
             create: false,
-            allowEmptyOption: true,
             maxOptions: 500,
             placeholder: 'Ketik kode atau nama barang...',
             render: {
