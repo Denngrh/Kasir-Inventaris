@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Product;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -10,6 +11,21 @@ class StoreProductRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()?->isAdmin() ?? false;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $product = $this->route('product');
+
+        if ($product instanceof Product) {
+            $this->merge(['kode_barang' => $product->kode_barang]);
+
+            return;
+        }
+
+        if (blank($this->input('kode_barang'))) {
+            $this->merge(['kode_barang' => Product::generateNextKode()]);
+        }
     }
 
     /**

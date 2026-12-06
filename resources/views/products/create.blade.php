@@ -14,7 +14,7 @@
 <div class="pos-card" style="max-width: 720px;">
     <form method="POST" action="{{ route('products.store') }}" novalidate>
         @csrf
-        @include('products._form')
+        @include('products._form', ['nextKode' => $nextKode])
 
         <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
             <a href="{{ route('products.index') }}" class="btn btn-pos-secondary">Batal</a>

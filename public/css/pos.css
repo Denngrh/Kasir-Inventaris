@@ -320,9 +320,220 @@ body {
     box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14);
 }
 
+.form-control[readonly] {
+    background-color: var(--pos-raised);
+    color: var(--pos-text-secondary);
+    cursor: not-allowed;
+}
+
 .form-check-input:checked {
     background-color: var(--pos-accent);
     border-color: var(--pos-accent);
+}
+
+/* Tom Select (Searchable Select) */
+.ts-wrapper.form-select {
+    padding: 0;
+    border: none;
+    background: transparent;
+}
+
+.ts-control {
+    border-radius: 8px !important;
+    border: 1px solid var(--pos-border-strong) !important;
+    background-color: var(--pos-surface) !important;
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    font-size: 14px !important;
+    color: var(--pos-text) !important;
+    box-shadow: none !important;
+}
+
+.ts-wrapper.focus .ts-control {
+    border-color: var(--pos-accent) !important;
+    box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14) !important;
+}
+
+.ts-dropdown {
+    border-radius: 8px !important;
+    border: 1px solid var(--pos-border-strong) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08) !important;
+    font-size: 14px !important;
+    overflow: hidden;
+}
+
+.ts-dropdown .option {
+    padding: 8px 12px !important;
+}
+
+.ts-dropdown .option.active {
+    background-color: var(--pos-accent-soft) !important;
+    color: var(--pos-text) !important;
+}
+
+/* DataTables 2 Bootstrap 5 Refinement */
+.pos-dt-wrap {
+    padding: 16px 24px 20px;
+}
+
+.dt-container .row.mt-2 {
+    margin-top: 0 !important;
+    margin-bottom: 16px;
+    align-items: center;
+    row-gap: 12px;
+}
+
+.dt-container .row.mt-2:last-child {
+    margin-top: 16px !important;
+    margin-bottom: 0;
+}
+
+.dt-container .row.mt-2 > .col-12 {
+    overflow-x: auto;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.dt-container .dt-length,
+.dt-container .dt-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.dt-container .dt-length label,
+.dt-container .dt-search label,
+.dt-container .dt-info {
+    font-size: 13px;
+    color: var(--pos-text-secondary);
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dt-container .dt-search input.form-control {
+    border-radius: 8px;
+    border: 1px solid var(--pos-border-strong);
+    font-size: 13px;
+    min-height: 36px;
+    height: 36px;
+    padding: 4px 12px;
+    width: 220px;
+    margin-left: 0 !important;
+}
+
+.dt-container .dt-length select.form-select {
+    border-radius: 8px;
+    border: 1px solid var(--pos-border-strong);
+    font-size: 13px;
+    min-height: 36px;
+    height: 36px;
+    padding: 4px 28px 4px 10px;
+    width: auto;
+    margin: 0 !important;
+}
+
+.dt-container .dt-search input:focus,
+.dt-container .dt-length select:focus {
+    border-color: var(--pos-accent);
+    box-shadow: 0 0 0 3px rgba(22, 101, 52, 0.14);
+}
+
+table.dataTable {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    border-collapse: collapse !important;
+    border-top: 1px solid var(--pos-border);
+    border-bottom: 1px solid var(--pos-border);
+}
+
+table.dataTable thead th {
+    padding: 12px 16px !important;
+    background-color: var(--pos-bg) !important;
+    border-bottom: 1px solid var(--pos-border) !important;
+    vertical-align: middle;
+}
+
+table.dataTable thead th.dt-orderable-asc,
+table.dataTable thead th.dt-orderable-desc {
+    padding-right: 26px !important;
+}
+
+table.dataTable thead th.text-end {
+    text-align: right !important;
+}
+
+table.dataTable tbody td {
+    padding: 12px 16px !important;
+    border-bottom: 1px solid var(--pos-border) !important;
+    vertical-align: middle !important;
+}
+
+table.dataTable tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+table.dataTable > tbody > tr.is-highlighted > * {
+    box-shadow: inset 0 0 0 9999px var(--pos-accent-soft) !important;
+}
+
+.dt-container .dt-paging ul.pagination {
+    margin: 0;
+    gap: 4px;
+}
+
+.dt-container .pagination .page-link {
+    border-radius: 6px !important;
+    font-size: 13px;
+    padding: 6px 12px;
+    color: var(--pos-text-secondary);
+    border-color: var(--pos-border-strong);
+    background-color: var(--pos-surface);
+    line-height: 1.25;
+}
+
+.dt-container .pagination .page-link:hover {
+    background-color: var(--pos-raised);
+    color: var(--pos-text);
+}
+
+.dt-container .pagination .page-item.active .page-link {
+    background-color: var(--pos-accent);
+    border-color: var(--pos-accent);
+    color: #ffffff;
+}
+
+.dt-container .pagination .page-item.disabled .page-link {
+    color: var(--pos-text-muted);
+    background-color: var(--pos-bg);
+    border-color: var(--pos-border);
+}
+
+/* SweetAlert2 Theme Alignment */
+.swal2-popup {
+    border-radius: 12px !important;
+    font-family: var(--bs-body-font-family) !important;
+    padding: 24px !important;
+}
+
+.swal2-title {
+    font-size: 18px !important;
+    font-weight: 600 !important;
+    color: var(--pos-text) !important;
+}
+
+.swal2-html-container {
+    font-size: 14px !important;
+    color: var(--pos-text-secondary) !important;
+}
+
+.swal2-styled {
+    border-radius: 8px !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    padding: 8px 18px !important;
 }
 
 /* Tables */

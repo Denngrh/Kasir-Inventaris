@@ -23,12 +23,6 @@
         <h1 class="h5 fw-medium mb-1">Masuk ke sistem</h1>
         <p class="text-secondary small mb-4">Gunakan akun admin untuk kelola produk atau akun kasir untuk transaksi.</p>
 
-        @if ($errors->any())
-            <div class="pos-alert pos-alert-danger py-2 px-3 small mb-3" role="alert">
-                {{ $errors->first() }}
-            </div>
-        @endif
-
         <form method="POST" action="{{ route('login.attempt') }}" novalidate>
             @csrf
             <div class="mb-3">
@@ -64,11 +58,22 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 function fillAccount(email) {
     document.getElementById('email').value = email;
     document.getElementById('password').value = 'password';
 }
+
+@if ($errors->any())
+Swal.fire({
+    icon: 'error',
+    title: 'Login gagal',
+    text: @json($errors->first()),
+    confirmButtonColor: '#dc2626',
+    confirmButtonText: 'Coba lagi'
+});
+@endif
 </script>
 </body>
 </html>

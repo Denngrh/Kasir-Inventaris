@@ -45,8 +45,8 @@
 
                 <div class="mb-3">
                     <label for="product_id" class="form-label">Pilih barang</label>
-                    <select id="product_id" name="product_id" class="form-select @error('product_id') is-invalid @enderror" required>
-                        <option value="">-- Pilih barang dari inventaris --</option>
+                    <select id="product_id" name="product_id" class="form-select @error('product_id') is-invalid @enderror" placeholder="Ketik kode atau nama barang..." required>
+                        <option value="">Ketik kode atau nama barang...</option>
                         @foreach ($products as $product)
                             <option
                                 value="{{ $product->id }}"
@@ -62,7 +62,7 @@
                         @endforeach
                     </select>
                     @error('product_id')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
                     @enderror
                 </div>
 
@@ -158,54 +158,42 @@
 <div class="pos-card p-0 overflow-hidden">
     <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
         <h2 class="h6 fw-medium mb-0">Riwayat transaksi terbaru</h2>
-        <span class="small text-secondary num-sans">{{ $transactions->total() }} transaksi</span>
+        <span class="small text-secondary num-sans">{{ $transactions->count() }} transaksi</span>
     </div>
 
-    <div class="table-responsive">
-        <table class="table pos-table">
-            <thead>
-                <tr>
-                    <th>Kode transaksi</th>
-                    <th>Barang</th>
-                    <th>Kasir</th>
-                    <th class="text-end">Qty</th>
-                    <th class="text-end">Subtotal</th>
-                    <th class="text-end">Diskon</th>
-                    <th class="text-end">PPN 11%</th>
-                    <th class="text-end">Total bayar</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($transactions as $trx)
-                    <tr class="{{ session('last_transaction_id') === $trx->id ? 'is-highlighted' : '' }}">
-                        <td class="font-mono small text-secondary">{{ $trx->kode_transaksi }}</td>
-                        <td>
-                            <div class="fw-medium">{{ $trx->product->nama_barang }}</div>
-                            <div class="font-mono small text-secondary">{{ $trx->product->kode_barang }}</div>
-                        </td>
-                        <td class="text-secondary">{{ $trx->user->name }}</td>
-                        <td class="text-end num">{{ $trx->qty }}</td>
-                        <td class="text-end num">Rp {{ number_format($trx->subtotal, 0, ',', '.') }}</td>
-                        <td class="text-end num text-secondary">Rp {{ number_format($trx->diskon, 0, ',', '.') }}</td>
-                        <td class="text-end num text-secondary">Rp {{ number_format($trx->pajak, 0, ',', '.') }}</td>
-                        <td class="text-end num fw-medium">Rp {{ number_format($trx->total_bayar, 0, ',', '.') }}</td>
-                    </tr>
-                @empty
+    <div class="pos-dt-wrap">
+        <table class="table pos-table js-datatable w-100">
+                <thead>
                     <tr>
-                        <td colspan="8" class="text-center py-5 text-secondary">
-                            Belum ada transaksi yang tercatat.
-                        </td>
+                        <th>Kode transaksi</th>
+                        <th>Barang</th>
+                        <th>Kasir</th>
+                        <th class="text-end">Qty</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-end">Diskon</th>
+                        <th class="text-end">PPN 11%</th>
+                        <th class="text-end">Total bayar</th>
                     </tr>
-                @endforelse
+                </thead>
+                <tbody>
+                    @foreach ($transactions as $trx)
+                        <tr class="{{ session('last_transaction_id') === $trx->id ? 'is-highlighted' : '' }}">
+                            <td class="font-mono small text-secondary">{{ $trx->kode_transaksi }}</td>
+                            <td>
+                                <div class="fw-medium">{{ $trx->product->nama_barang }}</div>
+                                <div class="font-mono small text-secondary">{{ $trx->product->kode_barang }}</div>
+                            </td>
+                            <td class="text-secondary">{{ $trx->user->name }}</td>
+                            <td class="text-end num" data-order="{{ $trx->qty }}">{{ $trx->qty }}</td>
+                            <td class="text-end num" data-order="{{ $trx->subtotal }}">Rp {{ number_format($trx->subtotal, 0, ',', '.') }}</td>
+                            <td class="text-end num text-secondary" data-order="{{ $trx->diskon }}">Rp {{ number_format($trx->diskon, 0, ',', '.') }}</td>
+                            <td class="text-end num text-secondary" data-order="{{ $trx->pajak }}">Rp {{ number_format($trx->pajak, 0, ',', '.') }}</td>
+                            <td class="text-end num fw-medium" data-order="{{ $trx->total_bayar }}">Rp {{ number_format($trx->total_bayar, 0, ',', '.') }}</td>
+                        </tr>
+                    @endforeach
             </tbody>
         </table>
     </div>
-
-    @if ($transactions->hasPages())
-        <div class="p-3 border-top">
-            {{ $transactions->links('pagination::bootstrap-5') }}
-        </div>
-    @endif
 </div>
 @endsection
 
@@ -218,15 +206,41 @@
 
     if (!productSelect || !qtyInput || !memberInput) return;
 
+    // Peta data produk agar tetap akurat saat menggunakan Tom Select
+    const productMap = {};
+    Array.from(productSelect.options).forEach(function (opt) {
+        if (!opt.value) return;
+        productMap[opt.value] = {
+            kode: opt.dataset.kode || '',
+            nama: opt.dataset.nama || '',
+            harga: Number(opt.dataset.harga || 0),
+            stok: Number(opt.dataset.stok || 0)
+        };
+    });
+
+    if (typeof TomSelect !== 'undefined') {
+        new TomSelect(productSelect, {
+            create: false,
+            allowEmptyOption: true,
+            maxOptions: 500,
+            placeholder: 'Ketik kode atau nama barang...',
+            render: {
+                no_results: function () {
+                    return '<div class="no-results p-2 text-secondary small">Barang tidak ditemukan</div>';
+                }
+            }
+        });
+    }
+
     const fmt = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
     const rupiah = (n) => 'Rp ' + fmt.format(Math.round(n));
 
     function updatePreview() {
-        const option = productSelect.options[productSelect.selectedIndex];
-        const harga = Number(option?.dataset?.harga || 0);
-        const stok = Number(option?.dataset?.stok || 0);
-        const kode = option?.dataset?.kode || 'Belum dipilih';
-        const nama = option?.dataset?.nama || 'Pilih produk untuk melihat rincian harga';
+        const selected = productMap[productSelect.value] || null;
+        const harga = selected ? selected.harga : 0;
+        const stok = selected ? selected.stok : 0;
+        const kode = selected ? selected.kode : 'Belum dipilih';
+        const nama = selected ? selected.nama : 'Pilih produk untuk melihat rincian harga';
         const qty = Math.max(0, parseInt(qtyInput.value || '0', 10));
         const isMember = memberInput.checked;
 

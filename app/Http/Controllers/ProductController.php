@@ -6,23 +6,15 @@ use App\Http\Requests\StoreProductRequest;
 use App\Models\Product;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
-    public function index(Request $request): View
+    public function index(): View
     {
-        $search = trim((string) $request->query('q', ''));
-
         $products = Product::query()
-            ->when($search !== '', function ($query) use ($search): void {
-                $query->where('nama_barang', 'like', "%{$search}%")
-                    ->orWhere('kode_barang', 'like', "%{$search}%");
-            })
             ->orderBy('kode_barang')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         $summary = Product::query()
             ->selectRaw('COUNT(*) as total_sku')
@@ -38,12 +30,14 @@ class ProductController extends Controller
             'stok_habis' => (int) ($summary->stok_habis ?? 0),
         ];
 
-        return view('products.index', compact('products', 'search', 'stats'));
+        return view('products.index', compact('products', 'stats'));
     }
 
     public function create(): View
     {
-        return view('products.create');
+        $nextKode = Product::generateNextKode();
+
+        return view('products.create', compact('nextKode'));
     }
 
     public function store(StoreProductRequest $request): RedirectResponse

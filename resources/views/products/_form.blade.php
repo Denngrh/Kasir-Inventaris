@@ -5,14 +5,15 @@
             type="text"
             id="kode_barang"
             name="kode_barang"
-            value="{{ old('kode_barang', $product->kode_barang ?? '') }}"
+            value="{{ old('kode_barang', $product->kode_barang ?? $nextKode ?? '') }}"
             class="form-control font-mono @error('kode_barang') is-invalid @enderror"
-            placeholder="BRG-009"
+            readonly
             required
         >
         @error('kode_barang')
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
+        <div class="form-text">Dibuat otomatis oleh sistem.</div>
     </div>
 
     <div class="col-md-8">

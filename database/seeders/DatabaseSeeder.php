@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Raka Pratama',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
+                'no_hp' => '081234567890',
+                'alamat' => 'Jl. Merdeka No. 12, Bandung',
             ],
         );
 
@@ -26,6 +28,8 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Nadia Putri',
                 'password' => Hash::make('password'),
                 'role' => 'kasir',
+                'no_hp' => '081298765432',
+                'alamat' => 'Jl. Diponegoro No. 45, Bandung',
             ],
         );
 

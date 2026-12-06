@@ -22,7 +22,7 @@ class TransactionController extends Controller
         $transactions = Transaction::query()
             ->with(['user:id,name,role', 'product:id,kode_barang,nama_barang,harga'])
             ->latest()
-            ->paginate(10);
+            ->get();
 
         $todaySummary = Transaction::query()
             ->whereBetween('created_at', [today()->startOfDay(), today()->endOfDay()])
