@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -e
+
+echo "[pre-commit] Menjalankan pengujian otomatis (php artisan test)..."
+php artisan test
+echo "[pre-commit] Semua pengujian lulus."

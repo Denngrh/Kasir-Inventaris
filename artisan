@@ -6,6 +6,10 @@ use Symfony\Component\Console\Input\ArgvInput;
 
 define('LARAVEL_START', microtime(true));
 
+// Tampilkan output lengkap PHPUnit (nonaktifkan format JSON ringkas dari laravel/pao)
+$_SERVER['PAO_DISABLE'] = 'true';
+putenv('PAO_DISABLE=true');
+
 // Register the Composer autoloader...
 require __DIR__.'/vendor/autoload.php';
 
