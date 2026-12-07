@@ -1,58 +1,172 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Transaksi Kasir & Inventaris (POS)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web Point of Sale (POS) dan manajemen inventaris sederhana berbasis **Laravel 13** dan **MySQL**, dilengkapi pengujian otomatis menggunakan **PHPUnit 12** (Whitebox, Blackbox, Greybox, dan Feature Testing dengan pola AAA).
 
-## About Laravel
+## Fitur Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Autentikasi & Role Middleware**: Login berbasis session (rate-limit `10x/menit`) dengan dua peran: `admin` dan `kasir`.
+- **Dashboard Analitik**: Ringkasan omzet, diskon, PPN, grafik penjualan 7 hari terakhir, 5 produk terlaris, peringatan stok menipis (`<= 5`), dan 5 transaksi terbaru.
+- **Manajemen Produk (Admin)**: CRUD produk, penomoran otomatis `BRG-001`, `BRG-002`, dst., validasi harga minimal `Rp100` dan stok `>= 0`, serta proteksi hapus untuk produk yang sudah tercatat di transaksi.
+- **Kalkulasi & Checkout Kasir (`TransactionService`)**:
+  - **Diskon Member**: `10%` jika `subtotal >= Rp100.000`.
+  - **Diskon Non-Member**: `5%` jika `subtotal >= Rp200.000`.
+  - **PPN 11%**: dihitung dari subtotal setelah diskon.
+  - **Transaksi Atomik**: pengurangan stok dan pencatatan transaksi menggunakan `DB::transaction()` + `lockForUpdate()`.
+- **Profil & Manajemen Akun**: Pembaruan profil mandiri tanpa eskalasi role, serta CRUD akun kasir/admin khusus oleh `admin`.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Prasyarat
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP `>= 8.3` (ekstensi `pdo_mysql`, `mbstring`, `xml`, `ctype`, `json`)
+- Composer
+- MySQL / MariaDB
+- Node.js & npm *(opsional, jika ingin build ulang aset Vite)*
 
-## Learning Laravel
+## Instalasi dari GitHub
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone Repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/Denngrh/Kasir-Inventaris.git
+cd Kasir-Inventaris
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Install Dependensi
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+*(Opsional, untuk kompilasi aset frontend)*:
 
-## Code of Conduct
+```bash
+npm install
+npm run build
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Konfigurasi Environment (`.env`)
 
-## Security Vulnerabilities
+Salin file `.env.example` menjadi `.env`, lalu buat application key:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## License
+Sesuaikan koneksi database MySQL di file `.env`:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=Kasir-Inventaris
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### 4. Buat Database MySQL
+
+Buat dua database di MySQL — satu untuk aplikasi dan satu khusus untuk pengujian otomatis:
+
+```sql
+CREATE DATABASE `Kasir-Inventaris`;
+CREATE DATABASE `db_pos_testing`;
+```
+
+### 5. Migrasi & Seeder Data Awal
+
+```bash
+php artisan migrate --seed
+```
+
+Seeder akan membuat data awal berupa 2 akun default, 8 produk sampel (`BRG-001` s.d. `BRG-008`), dan 6 transaksi contoh.
+
+| Peran | Email | Password |
+| :--- | :--- | :--- |
+| Admin | `admin@pos.local` | `password` |
+| Kasir | `kasir@pos.local` | `password` |
+
+### 6. Jalankan Aplikasi
+
+```bash
+php artisan serve
+```
+
+Buka browser dan akses `http://127.0.0.1:8000`.
+
+---
+
+## Pengujian Otomatis (PHPUnit)
+
+Pengujian menggunakan database terpisah `db_pos_testing` dengan trait `RefreshDatabase` sehingga tidak memengaruhi data utama.
+
+### 1. Siapkan `.env.testing`
+
+Buat file `.env.testing` di root proyek sesuai kredensial MySQL lokal Anda (file ini diabaikan oleh Git):
+
+```env
+APP_ENV=testing
+APP_KEY=base64:H/FkXx06JnM02Me91B1cumOT+VyMKtWX342PZNBC3V4=
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=db_pos_testing
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### 2. Jalankan Semua Tes
+
+```bash
+php artisan test
+```
+
+Output yang diharapkan: **14 passed (66 assertions)**.
+
+### 3. Menjalankan Tes per Kategori
+
+```bash
+# Whitebox Testing (Unit — Diskon & PPN 11%)
+php artisan test tests/Unit/WhiteboxTransactionServiceTest.php
+
+# Blackbox Testing (Feature — Validasi Input Produk)
+php artisan test tests/Feature/BlackboxProductValidationTest.php
+
+# Greybox Testing (Feature — Checkout Atomik, Stok MySQL & Role 403)
+php artisan test tests/Feature/GreyboxCheckoutIntegrationTest.php
+
+# Feature Tambahan (Profil, Auto-Kode, CRUD Akun & Dashboard)
+php artisan test tests/Feature/ProfileAndAutoCodeTest.php
+```
+
+### 4. Otomatisasi Pengujian (Git Hook & CI)
+
+- **Git `pre-commit` Hook (Lokal):** aktifkan sekali agar setiap `git commit` otomatis menjalankan `php artisan test`:
+  ```bash
+  chmod +x .githooks/pre-commit
+  git config core.hooksPath .githooks
+  ```
+- **GitHub Actions (CI):** workflow sudah tersedia di `.github/workflows/tests.yml` dan akan otomatis menjalankan seluruh suite pengujian dengan MySQL 8 setiap kali ada `push` atau `pull_request` ke branch `main`.
+
+---
+
+## Struktur Proyek Singkat
+
+```text
+app/
+├── Http/
+│   ├── Controllers/       # Auth, Dashboard, Product, Transaction, Profile, User
+│   ├── Middleware/        # RoleMiddleware (pembatasan role admin/kasir)
+│   └── Requests/          # FormRequest validasi produk, checkout, profil, user
+├── Models/                # User, Product (auto-kode BRG-XXX), Transaction
+└── Services/              # TransactionService (kalkulasi diskon, PPN & checkout)
+database/
+├── migrations/            # Skema tabel users, products, transactions
+└── seeders/               # DatabaseSeeder (akun default, produk & transaksi sampel)
+tests/
+├── Unit/                  # WhiteboxTransactionServiceTest.php
+└── Feature/               # Blackbox, Greybox, ProfileAndAutoCodeTest.php
+docs/
+├── Laporan_Kasir_Inventaris.pdf
+└── Presentasi_Kasir_Inventaris.pptx
+```
